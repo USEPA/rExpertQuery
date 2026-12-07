@@ -62,9 +62,15 @@ remotes::install_github("USEPA/rExpertQuery", ref = "develop", dependencies = TR
 
     ## Downloading GitHub repo USEPA/rExpertQuery@develop
 
-    ## 
+    ## openssl (2.6.0 -> 3.0.0) [CRAN]
+
+    ## Installing 1 packages: openssl
+
+    ## Installing package into '/home/runner/work/_temp/Library'
+    ## (as 'lib' is unspecified)
+
     ## ── R CMD build ─────────────────────────────────────────────────────────────────
-    ## * checking for file ‘/tmp/RtmpyjMTqZ/remotes1f7063d94377/USEPA-rExpertQuery-78a57f9/DESCRIPTION’ ... OK
+    ## * checking for file ‘/tmp/RtmpPpnQmj/remotes26b26a9b6562/USEPA-rExpertQuery-9ab41c8/DESCRIPTION’ ... OK
     ## * preparing ‘rExpertQuery’:
     ## * checking DESCRIPTION meta-information ... OK
     ## * checking for LF line-endings in source and make files and shell scripts
@@ -243,7 +249,10 @@ A screenshot of the Expert Query National Downloads web page
     assessments.nat <- rExpertQuery::EQ_NationalExtract("assessments")
     ```
 
-        ## [1] "EQ_NationalExtract: downloading Assessments Profile (Expert Query National Extract). It was last updated on October 02, 2026 at 11:37 PM EDT."
+        ## 
+        ## Found available folder for assessments: 1796000406
+        ## Approximate date UTC: 2026-11-30 01:00:06 UTC 
+        ## Approximate date ET : November 29, 2026 at 08:00 PM EST
 
     ``` r
 
@@ -419,7 +428,7 @@ A screenshot of the Expert Query National Downloads web page
       dplyr::filter(epaIrCategory %in% c("4", "5"))
     ```
 
-    The resulting data frame is large, with 139,510 unique impaired
+    The resulting data frame is large, with 141,425 unique impaired
     waters nationally. Due to its size, we’ll include a random subset of
     250 results in a data table to review during the demo. You can view
     the full results by viewing the imp.waters df.
@@ -769,7 +778,7 @@ queries ATTAINS Assessment Units data. The default is to only return
     )
     ```
 
-        ## [1] "EQ_AssessmentUnits: The current query will return 0 rows."
+        ## [1] "EQ_AssessmentUnits: The current query will return 7 rows."
 
     ``` r
 
@@ -1046,7 +1055,7 @@ keyword.
     )
     ```
 
-    This query yields 17,043 results. As well as providing the actionId
+    This query yields 17,047 results. As well as providing the actionId
     and documentName for all results, *EQ_Actions()* also returns the
     column “actionDocumentUrl” containing the URL to link to the
     document. Because the query yields so many results, we’ll take a

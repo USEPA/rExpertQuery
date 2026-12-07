@@ -274,7 +274,7 @@ DT::datatable(RI_aus_subset, options = list(pageLength = 5, scrollX = TRUE), esc
     ## Error in `loadNamespace()`:
     ## ! there is no package called 'webshot'
 
-It is is also possible to search for retired assessment units, as show
+It is is also possible to search for retired assessment units, as shown
 in the example from Florida below.
 
 ``` r
