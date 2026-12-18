@@ -466,3 +466,98 @@ EQ_FormatPlanLinks <- function(.data, url.col = "planSummaryLink") {
 
   stop("Download and unzip failed after maximum retries.")
 }
+
+folder_has_extract <- function(folder, extract) {
+  base.url <- "https://cg-7343d0e5-571f-451f-971f-8aaaf971df7e.s3-us-gov-west-1.amazonaws.com/"
+  nat.url  <- "national-downloads/"
+
+  file <- switch(extract,
+                 "actions" = "actions",
+                 "assessments" = "assessments",
+                 "aus" = "assessment_units",
+                 "au_mls" = "assessment_units_monitoring_locations",
+                 "catch_corr" = "catchment_correspondence",
+                 "sources" = "sources",
+                 "tmdl" = "tmdl",
+                 stop("Unknown extract: ", extract, call. = FALSE)
+  )
+
+  url <- paste0(base.url, nat.url, folder, "/", file, ".csv.zip")
+
+  resp <- tryCatch(
+    httr2::request(url) |>
+      httr2::req_method("HEAD") |>
+      httr2::req_headers(
+        `User-Agent` = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        `Accept` = "*/*",
+        `Accept-Language` = "en-US,en;q=0.9",
+        `Referer` = "https://owapps.epa.gov/"
+      ) |>
+      httr2::req_options(followlocation = TRUE) |>
+      httr2::req_timeout(30) |>
+      httr2::req_perform(),
+    error = function(e) e
+  )
+
+  if (inherits(resp, "error")) return(FALSE)
+  httr2::resp_status(resp) == 200
+}
+
+find_latest_available_folder_backwards <- function(extract,
+                                                   start_folder = NULL,
+                                                   max_days_back = 30,
+                                                   day_step = 86400,
+                                                   jitter_seconds = 30) {
+  base.url <- "https://cg-7343d0e5-571f-451f-971f-8aaaf971df7e.s3-us-gov-west-1.amazonaws.com/"
+  nat.url  <- "national-downloads/"
+
+  if (is.null(start_folder)) {
+    latest_url <- paste0(base.url, nat.url, "latest.json")
+    latest_resp <- httr2::request(latest_url) |>
+      httr2::req_headers(Accept = "application/json") |>
+      httr2::req_timeout(30) |>
+      httr2::req_perform()
+
+    latest.json <- jsonlite::fromJSON(
+      httr2::resp_body_string(latest_resp),
+      simplifyVector = TRUE
+    )
+
+    if (is.null(latest.json$julian) || length(latest.json$julian) != 1) {
+      stop("latest.json did not contain a valid julian value.", call. = FALSE)
+    }
+
+    start_folder <- as.integer(latest.json$julian)
+  } else {
+    start_folder <- as.integer(start_folder)
+  }
+
+  # Search day-by-day backward, but test the exact jitter window around each day anchor
+  for (day_back in 0:max_days_back) {
+    anchor <- start_folder - day_back * day_step
+
+    # test exact seconds around the anchor, newest-ish first doesn't matter here
+    offsets <- c(0, seq(1, jitter_seconds), -seq(1, jitter_seconds))
+    candidates <- unique(anchor + offsets)
+
+    for (f in candidates) {
+      message("Testing folder: ", f)
+      if (folder_has_extract(as.character(f), extract)) {
+        dt_utc <- lubridate::as_datetime(as.numeric(f), tz = "UTC")
+        dt_et <- lubridate::with_tz(dt_utc, "America/New_York")
+
+        cat("\nFound available folder for ", extract, ": ", f, "\n", sep = "")
+        cat("Approximate date UTC:", format(dt_utc, "%Y-%m-%d %H:%M:%S %Z"), "\n")
+        cat("Approximate date ET :", format(dt_et, "%B %d, %Y at %I:%M %p %Z"), "\n")
+
+        return(as.character(f))
+      }
+    }
+  }
+
+  stop(
+    "No available folder found within ", max_days_back,
+    " days back for extract: ", extract,
+    call. = FALSE
+  )
+}
