@@ -345,7 +345,7 @@ EQ_PostAndContent <- function(headers, body.list, extract, max_retries = 3) {
 
   # if row count is less than one million, print message with row count and continue
   if (isTRUE(row.res$count < row.res$maxCount)) {
-    print(paste0(
+    message(paste0(
       function.url.name,
       ": The current query will return ",
       format(row.res$count, big.mark = ","), " rows."
