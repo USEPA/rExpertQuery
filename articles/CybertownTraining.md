@@ -62,16 +62,16 @@ remotes::install_github("USEPA/rExpertQuery", ref = "develop", dependencies = TR
 
     ## Downloading GitHub repo USEPA/rExpertQuery@develop
 
-    ## xfun  (0.63   -> 0.64  ) [CRAN]
-    ## terra (1.9-62 -> 1.9-67) [CRAN]
+    ## units (1.1-1 -> 1.1-2) [CRAN]
+    ## knitr (1.52  -> 1.53 ) [CRAN]
 
-    ## Installing 2 packages: xfun, terra
+    ## Installing 2 packages: units, knitr
 
     ## Installing packages into '/home/runner/work/_temp/Library'
     ## (as 'lib' is unspecified)
 
     ## ── R CMD build ─────────────────────────────────────────────────────────────────
-    ## * checking for file ‘/tmp/RtmpZNiAMS/remotes1fa1881c803/USEPA-rExpertQuery-3f0b4fe/DESCRIPTION’ ... OK
+    ## * checking for file ‘/tmp/RtmpIu7cRq/remotes206f117ac05/USEPA-rExpertQuery-166abbc/DESCRIPTION’ ... OK
     ## * preparing ‘rExpertQuery’:
     ## * checking DESCRIPTION meta-information ... OK
     ## * checking for LF line-endings in source and make files and shell scripts
@@ -248,14 +248,6 @@ A screenshot of the Expert Query National Downloads web page
 
     # import national assessments profile
     assessments.nat <- rExpertQuery::EQ_NationalExtract("assessments")
-    ```
-
-        ## 
-        ## Found available folder for assessments: 1797210001
-        ## Approximate date UTC: 2026-12-14 01:00:01 UTC 
-        ## Approximate date ET : December 13, 2026 at 08:00 PM EST
-
-    ``` r
 
     # filter for latest assessments
     assessments.nat <- assessments.nat |>
@@ -429,7 +421,7 @@ A screenshot of the Expert Query National Downloads web page
       dplyr::filter(epaIrCategory %in% c("4", "5"))
     ```
 
-    The resulting data frame is large, with 141,425 unique impaired
+    The resulting data frame is large, with 141,426 unique impaired
     waters nationally. Due to its size, we’ll include a random subset of
     250 results in a data table to review during the demo. You can view
     the full results by viewing the imp.waters df.
@@ -621,8 +613,6 @@ the desired cycle year in YYYY format.
     )
     ```
 
-        ## [1] "EQ_Assessments: The current query will return 124 rows."
-
     Next we summarize the uses associated with zinc impairments and
     count the number of unique assessmentUnitIdentifiers for each use to
     facilitate creating a bar plot.
@@ -649,6 +639,9 @@ the desired cycle year in YYYY format.
       type = "bar"
     )
     ```
+
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
 
     Fig 2. Zinc impairments by useName for Montana’s latest assessment
     cycle.
@@ -750,6 +743,9 @@ the desired cycle year in YYYY format.
       ))
     ```
 
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
+
     Fig 3. New category 5 waters in Illinois in the 2024 cycle,
     summarized by their 2022 categories.
 
@@ -777,11 +773,6 @@ queries ATTAINS Assessment Units data. The default is to only return
       au_status = "Retired",
       api_key = testkey
     )
-    ```
-
-        ## [1] "EQ_AssessmentUnits: The current query will return 7 rows."
-
-    ``` r
 
     # create data table
     DT::datatable(FL.ret.auids, options = list(pageLength = 5, scrollX = TRUE))
@@ -851,6 +842,9 @@ queries ATTAINS TMDL data and can utilize many search parameters.
       type = "bar"
     )
     ```
+
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
 
     Fig 4. Number of TMDLs per pollutantGroup in Hawaii.
 
@@ -940,11 +934,6 @@ ATTAINS Actions data by a variety of user supplied parameters.
       in_meas = "Yes",
       api_key = testkey
     )
-    ```
-
-        ## [1] "EQ_Actions: The current query will return 649 rows."
-
-    ``` r
 
     # count unique actionIds
     DE.count <- dplyr::n_distinct(DE.meas$actionId)
@@ -1102,6 +1091,9 @@ keyword.
       type = "bar"
     )
     ```
+
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
+        ## Warning in .local(x, ...): No method asJSON S3 class: formula
 
     Fig 5. Number of documents containing the keyword ‘nutrient’ by EPA
     Region.
