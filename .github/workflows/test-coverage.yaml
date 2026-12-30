@@ -84,7 +84,7 @@ jobs:
           path: ./cobertura.xml
 
       - name: Comment coverage
-        uses: 5monkeys/cobertura-action@master
+        uses: 5monkeys/cobertura-action@ee5787cc56634acddedc51f21c7947985531e6eb
         with:
           report_name: coverage-report
           path: ./cobertura.xml
